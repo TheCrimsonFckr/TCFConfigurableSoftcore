@@ -6,9 +6,9 @@ profile files on disk.
 
 Built for **SPT 4.0.13**.
 
----
+## Details {.tabset}
 
-## Modes (`config.jsonc`, written next to the mod DLL on first load)
+### Modes
 
 | Mode | Behaviour |
 |---|---|
@@ -19,6 +19,8 @@ Built for **SPT 4.0.13**.
 
 `SecuredContainer` and `Scabbard` are always preserved, matching normal Tarkov rules,
 independent of mode.
+
+### Profile rules
 
 `DefaultMode` applies to any profile not listed in `ProfileOverrides`, which maps a profile
 id (the filename, minus `.json`, under `user/profiles/` on the server) to a rule for that
@@ -45,6 +47,8 @@ Map ids: `bigmap`, `woods`, `factory4_day`, `factory4_night`, `interchange`, `re
 `shoreline`, `laboratory`, `lighthouse`, `tarkovstreets`, `sandbox`, `sandbox_high`. Keys are
 matched case-insensitively.
 
+### Settings
+
 `PreserveFoundInRaid` (default `false`): SPT clears the Found in Raid flag from everything in
 the post-raid profile on death (`InRaidHelper.RemoveFiRStatusFromItems`), independent of what
 this mod protects from deletion - so without this, an item kept via `KeepEverything`/
@@ -64,9 +68,7 @@ to avoid a noisy but harmless "unable to find insurance details" log per item) a
 fallback when gear is actually restored. Set `false` to let insurance process kept items
 normally (risking a duplicate return).
 
----
-
-## Configuring
+### Configuring
 
 1. Start the server once with the mod installed. That creates
    `SPT\user\mods\TCF-ConfigurableSoftcore.Server\config.jsonc` - the download doesn't include it.
@@ -107,9 +109,7 @@ per-profile rule:
 }
 ```
 
----
-
-## How it works
+### How it works
 
 `ConfigurableInRaidHelper` (`src/ConfigurableSoftcore.Server/Services`) replaces SPT's
 `InRaidHelper` via DI. `SetInventory` compares the pre-raid server profile (still holding
@@ -124,16 +124,16 @@ calling `base.EndLocalRaid`, and hands it to `ConfigurableInRaidHelper` via `Rai
 a small singleton bridging the two, since they're DI-scoped differently and don't otherwise
 share state.
 
-## Console logging
+### Console logging
 
 Every time this mod actively restores gear on death, it logs one line at Info level (visible
 in the server console by default, no config needed): session id, map, mode, and item count.
 Set `Debug: true` for a second, more detailed line per event (FiR-preservation and
 notification state) plus map-capture logging from `ConfigurableLocationLifecycleService`.
 
----
-
-## Known limitations (v1)
+### Known limitations (v1)
 
 - None currently tracked. Insurance interaction on kept items is handled by
   `StripInsuranceForKeptItems` (default `true`) - see above.
+
+{.endtabset}
