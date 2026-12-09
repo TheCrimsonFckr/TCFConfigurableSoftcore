@@ -292,6 +292,7 @@ public sealed class SoftcoreConfigService
     {
         var sb = new StringBuilder();
         sb.Append(HeaderText);
+        sb.Append('\n');
         sb.Append($"  \"Enabled\": {Bool(cfg.Enabled)},\n");
         sb.Append($"  \"Debug\": {Bool(cfg.Debug)},\n\n");
         sb.Append(PreserveFoundInRaidText);
@@ -339,6 +340,8 @@ public sealed class SoftcoreConfigService
 
     private const string HeaderText = """
     {
+      "$schema": "./config.schema.json",
+
       // Modes:
       //   "Vanilla"        - SPT default: lose all equipment on death.
       //   "KeepEverything" - nothing is lost on death.

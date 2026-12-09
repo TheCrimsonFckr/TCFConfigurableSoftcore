@@ -92,6 +92,9 @@ normally (risking a duplicate return).
    `[ConfigurableSoftcore] Loaded. Enabled=True DefaultMode=Vanilla ProfileOverrides=3`.
    The settings are only read at startup.
 
+TCFModManager's Configs page shows this file as a form, with a dropdown for each mode, using the
+`config.schema.json` that ships with the mod.
+
 If the file can't be read, the mod logs a warning naming the line and column, and uses the
 default settings until it's fixed. Common causes:
 

@@ -48,6 +48,10 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="config.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <Target Name="CheckSptServerDir" BeforeTargets="BeforeBuild">
     <Error Condition="'$(SptServerDir)' == ''"
            Text="SptServerDir is not set. Point it at the SPT 4.1 folder holding SPT.Server.exe (e.g. G:\Single Player Tarkov 4.1 Server\SPT_Runtime) in build/Directory.Build.local.props or the SPT_SERVER_DIR environment variable." />

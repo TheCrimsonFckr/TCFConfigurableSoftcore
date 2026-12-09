@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configurable Softcore",
+  "type": "object",
+  "$defs": {
+    "mode": {
+      "type": "string",
+      "enum": ["Vanilla", "KeepEverything", "KeepGearOnly", "KeepEntryItems"],
+      "default": "Vanilla"
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "Enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Turns the mod on or off. Off means every death follows SPT's normal rules."
+    },
+    "Debug": {
+      "type": "boolean",
+      "default": false,
+      "description": "Writes extra detail about each death to the server log."
+    },
+    "PreserveFoundInRaid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Lets kept items keep their Found in Raid tag, so they can still be sold on the flea."
+    },
+    "NotifyPlayer": {
+      "type": "boolean",
+      "default": true,
+      "description": "Sends an in-game message saying what was kept, whenever gear is restored."
+    },
+    "StripInsuranceForKeptItems": {
+      "type": "boolean",
+      "default": true,
+      "description": "Stops insurance also returning a copy of anything this mod kept."
+    },
+    "DefaultMode": {
+      "$ref": "#/$defs/mode",
+      "description": "Used for any profile not listed under ProfileOverrides, and for any map a listed profile leaves out. Vanilla: lose everything. KeepEverything: lose nothing. KeepGearOnly: keep the gear you went in with, lose what was inside pockets, rig and backpack. KeepEntryItems: keep everything you went in with, lose only what you picked up."
+    },
+    "ProfileOverrides": {
+      "type": "object",
+      "description": "One entry per profile. Every profile on the server is added when it starts.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "Maps": {
+            "type": "object",
+            "description": "The mode used on each map.",
+            "additionalProperties": { "$ref": "#/$defs/mode" }
+          }
+        }
+      }
+    }
+  }
+}
