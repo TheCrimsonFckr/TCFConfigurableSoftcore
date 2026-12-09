@@ -27,11 +27,11 @@ internal static class EquipmentGraph
     public static string? FindEquipmentRootId(BotBaseInventory? inventory)
     {
         if (inventory is null) return null;
-        if (!string.IsNullOrEmpty(inventory.Equipment)) return inventory.Equipment;
+        if (inventory.Equipment is { IsEmpty: false } equipment) return equipment.ToString();
 
         return inventory.Items?
             .FirstOrDefault(i => string.Equals(i.Template, EquipmentTemplateId, StringComparison.OrdinalIgnoreCase))
-            ?.Id;
+            ?.Id.ToString();
     }
 
     public static Dictionary<string, List<Item>> BuildChildrenByParent(List<Item> items)
@@ -39,7 +39,8 @@ internal static class EquipmentGraph
         var map = new Dictionary<string, List<Item>>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in items)
         {
-            if (string.IsNullOrEmpty(item.ParentId) || string.IsNullOrEmpty(item.Id)) continue;
+            string itemId = item.Id;
+            if (string.IsNullOrEmpty(item.ParentId) || string.IsNullOrEmpty(itemId)) continue;
             if (!map.TryGetValue(item.ParentId, out var children))
             {
                 children = new List<Item>();
@@ -55,8 +56,9 @@ internal static class EquipmentGraph
         var map = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in items)
         {
-            if (!string.IsNullOrEmpty(item.Id))
-                map[item.Id] = item;
+            string itemId = item.Id;
+            if (!string.IsNullOrEmpty(itemId))
+                map[itemId] = item;
         }
         return map;
     }
@@ -74,8 +76,9 @@ internal static class EquipmentGraph
 
             foreach (var child in children)
             {
-                if (!string.IsNullOrEmpty(child.Id) && ids.Add(child.Id))
-                    queue.Enqueue(child.Id);
+                string childId = child.Id;
+                if (!string.IsNullOrEmpty(childId) && ids.Add(childId))
+                    queue.Enqueue(childId);
             }
         }
 

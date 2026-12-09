@@ -3,8 +3,8 @@ using System.Collections.Concurrent;
 namespace ConfigurableSoftcore.Server.Services;
 
 /// <summary>
-/// Hands off which item ids <see cref="ConfigurableInRaidHelper.SetInventory"/> protected
-/// so the matching <see cref="ConfigurableInRaidHelper.DeleteInventory"/> call - later in
+/// Hands off which item ids <see cref="SoftcoreDeathService.BeforeSetInventory"/> protected
+/// so the matching <see cref="SoftcoreDeathService.TryDeleteInventory"/> call - later in
 /// the same raid-end request - knows what to spare.
 /// </summary>
 [Injectable(InjectionType.Singleton)]

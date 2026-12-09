@@ -3,10 +3,10 @@ using System.Collections.Concurrent;
 namespace ConfigurableSoftcore.Server.Services;
 
 /// <summary>
-/// Hands off the current raid's map name from <see cref="ConfigurableLocationLifecycleService.EndLocalRaid"/>
-/// to <see cref="ConfigurableInRaidHelper.SetInventory"/> - InRaidHelper.SetInventory/DeleteInventory
-/// don't receive the map, only LocationLifecycleService.EndLocalRaid does (it derives the name from
-/// request.ServerId), so this bridges the two overridden classes for the one raid-end request.
+/// Hands off the current raid's map name from <see cref="SoftcoreDeathService.BeforeHandlePostRaidPmc"/>
+/// to <see cref="SoftcoreDeathService.BeforeSetInventory"/> - InRaidHelper.SetInventory/DeleteInventory
+/// don't receive the map, only LocationLifecycleService.HandlePostRaidPmc does, so this bridges the
+/// two patched methods for the one raid-end request.
 /// </summary>
 [Injectable(InjectionType.Singleton)]
 public sealed class RaidMapState
