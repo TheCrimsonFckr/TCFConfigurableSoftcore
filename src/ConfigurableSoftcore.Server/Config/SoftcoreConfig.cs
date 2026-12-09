@@ -34,12 +34,9 @@ public sealed class SoftcoreConfig
 
 public sealed class ProfileRule
 {
-    public RestoreMode Mode { get; set; } = RestoreMode.Vanilla;
-
-    /// <summary>SPT internal map id (e.g. "laboratory", "shoreline") to whether this rule
-    /// applies there. A map missing from this dictionary is treated the same as false. Null or
-    /// empty means every map.</summary>
-    public Dictionary<string, bool>? Maps { get; set; }
+    /// <summary>SPT internal map id (e.g. "laboratory", "shoreline") to the mode used on that map.
+    /// A map missing from this dictionary uses DefaultMode.</summary>
+    public Dictionary<string, RestoreMode> Maps { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]

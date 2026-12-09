@@ -22,30 +22,38 @@ independent of mode.
 
 ### Profile rules
 
-`DefaultMode` applies to any profile not listed in `ProfileOverrides`, which maps a profile
-id (the filename, minus `.json`, under `user/profiles/` on the server) to a rule for that
-profile. Each rule's `Maps` is every SPT map id set to `true`/`false`: the rule's `Mode` only
-takes effect on maps listed `true` there; a map left out or set to `false` falls back to
-`DefaultMode` - same as an unlisted profile. Leave `Maps` out entirely (or empty) to apply the
-rule on every map:
+`ProfileOverrides` maps a profile id (the filename, minus `.json`, under `user/profiles/` on
+the server) to a mode for each map. Every time the server starts, any profile not already
+listed is added with every map set to `Vanilla`, named in a comment above it. Fika headless
+profiles (`headless_...`) are left out. A profile that is deleted stays in the file until you
+remove it.
+
+A map left out of a profile's `Maps`, and any profile not listed, uses `DefaultMode`:
 
 ```jsonc
 "DefaultMode": "Vanilla",
 "ProfileOverrides": {
+  // TheCrimsonFuckr
   "68abf1e2c9c2a1f4b5d6e7f8": {
-    "Mode": "KeepEverything",
     "Maps": {
-      "laboratory": true,
-      "factory4_night": true,
-      "shoreline": false
+      "laboratory": "KeepEverything",
+      "factory4_night": "KeepGearOnly",
+      "shoreline": "Vanilla"
     }
   }
 }
 ```
 
 Map ids: `bigmap`, `woods`, `factory4_day`, `factory4_night`, `interchange`, `rezervbase`,
-`shoreline`, `laboratory`, `lighthouse`, `tarkovstreets`, `sandbox`, `sandbox_high`. Keys are
-matched case-insensitively.
+`shoreline`, `laboratory`, `lighthouse`, `tarkovstreets`, `sandbox`, `sandbox_high`,
+`labyrinth`. Keys are matched case-insensitively.
+
+Rules from 1.x (`"Mode"` plus `true`/`false` maps) are converted when the server starts: a map
+set to `true` gets the rule's `Mode`, one set to `false` gets `DefaultMode`, and a rule with no
+maps gets its `Mode` on every map.
+
+The server rewrites `config.jsonc` when it adds a profile or converts a rule, so comments you add
+yourself are not kept.
 
 ### Settings
 
@@ -71,11 +79,12 @@ normally (risking a duplicate return).
 ### Configuring
 
 1. Start the server once with the mod installed. That creates
-   `SPT_Runtime\user\mods\TCF-ConfigurableSoftcore.Server\config.jsonc` - the download doesn't include it.
+   `SPT_Runtime\user\mods\TCF-ConfigurableSoftcore.Server\config.jsonc`, with every profile on the
+   server listed - the download doesn't include it.
 2. Close the server and edit that file in Notepad, Notepad++ or VS Code (not Word - curly quotes
    break it).
 3. Start the server and check the console for
-   `[ConfigurableSoftcore] Loaded. Enabled=True DefaultMode=KeepGearOnly ProfileOverrides=1`.
+   `[ConfigurableSoftcore] Loaded. Enabled=True DefaultMode=Vanilla ProfileOverrides=3`.
    The settings are only read at startup.
 
 If the file can't be read, the mod logs a warning naming the line and column, and uses the
@@ -83,12 +92,11 @@ default settings until it's fixed. Common causes:
 
 - A missing comma between settings, or an extra `{` or `}`.
 - A misspelt mode - only `Vanilla`, `KeepEverything`, `KeepGearOnly` and `KeepEntryItems` work.
-- `ProfileOverrides` appearing twice. Only the last one counts, so an empty `"ProfileOverrides": {}`
-  after your rule wipes it out.
+- `ProfileOverrides`, or the same profile id or map, appearing twice.
 - A profile id that doesn't match a file name in `SPT_Runtime\user\profiles` (without `.json`).
 
-For the same rule on every profile, only `DefaultMode` needs changing. A complete file with one
-per-profile rule:
+For the same mode on every profile and map, delete the profiles' map entries and change only
+`DefaultMode`. A complete file with one profile:
 
 ```jsonc
 {
@@ -96,13 +104,14 @@ per-profile rule:
   "Debug": false,
   "PreserveFoundInRaid": false,
   "NotifyPlayer": true,
+  "StripInsuranceForKeptItems": true,
   "DefaultMode": "Vanilla",
   "ProfileOverrides": {
+    // TheCrimsonFuckr
     "68abf1e2c9c2a1f4b5d6e7f8": {
-      "Mode": "KeepEverything",
       "Maps": {
-        "laboratory": true,
-        "factory4_night": true
+        "laboratory": "KeepEverything",
+        "factory4_night": "KeepEverything"
       }
     }
   }
