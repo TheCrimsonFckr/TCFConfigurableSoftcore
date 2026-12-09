@@ -46,7 +46,12 @@ A map left out of a profile's `Maps`, and any profile not listed, uses `DefaultM
 
 Map ids: `bigmap`, `woods`, `factory4_day`, `factory4_night`, `interchange`, `rezervbase`,
 `shoreline`, `laboratory`, `lighthouse`, `tarkovstreets`, `sandbox`, `sandbox_high`,
-`labyrinth`. Keys are matched case-insensitively.
+`labyrinth`, plus any map another mod adds to the server (Manimal's Icebreaker adds
+`icebreaker`). Mods that rework an existing map, such as the Interchange expansion, keep its
+id. Keys are matched case-insensitively.
+
+A map added by a newly installed mod is added to every profile already listed, set to
+`DefaultMode` - the mode those profiles were already getting there.
 
 Rules from 1.x (`"Mode"` plus `true`/`false` maps) are converted when the server starts: a map
 set to `true` gets the rule's `Mode`, one set to `false` gets `DefaultMode`, and a rule with no

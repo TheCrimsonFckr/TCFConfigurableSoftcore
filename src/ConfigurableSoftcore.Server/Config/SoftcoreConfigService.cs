@@ -19,6 +19,7 @@ public sealed class SoftcoreConfigService
 
     private readonly string _path;
     private readonly JsonSerializerOptions _opts;
+    private readonly HashSet<string> _mapsInFile = new(StringComparer.OrdinalIgnoreCase);
 
     public SoftcoreConfig Current { get; private set; } = new();
 
@@ -45,11 +46,12 @@ public sealed class SoftcoreConfigService
         };
     }
 
-    public SoftcoreConfig LoadOrCreate()
+    public SoftcoreConfig LoadOrCreate(IReadOnlyCollection<string>? maps = null)
     {
         LoadError = null;
         NeedsSave = false;
         MigratedRules = 0;
+        _mapsInFile.Clear();
 
         if (!File.Exists(_path))
         {
@@ -81,7 +83,8 @@ public sealed class SoftcoreConfigService
 
             if (root is JsonObject obj)
             {
-                MigratedRules = MigrateLegacyRules(obj);
+                CollectMapNames(obj, _mapsInFile);
+                MigratedRules = MigrateLegacyRules(obj, maps ?? KnownMaps);
                 NeedsSave = MigratedRules > 0;
             }
 
@@ -111,7 +114,7 @@ public sealed class SoftcoreConfigService
     /// into a mode per map: true becomes the rule's Mode, false becomes DefaultMode, and a rule
     /// with no Maps (which applied everywhere) gets its Mode on every known map.
     /// </summary>
-    private static int MigrateLegacyRules(JsonObject root)
+    private static int MigrateLegacyRules(JsonObject root, IReadOnlyCollection<string> maps)
     {
         if (FindValue(root, "ProfileOverrides") is not JsonObject overrides) return 0;
 
@@ -127,8 +130,8 @@ public sealed class SoftcoreConfigService
 
             var modeKey = FindKey(rule, "Mode");
             var mapsKey = FindKey(rule, "Maps");
-            var maps = mapsKey is null ? null : rule[mapsKey] as JsonObject;
-            var hasBoolMaps = maps?.Any(kv => kv.Value?.GetValueKind() is JsonValueKind.True or JsonValueKind.False) == true;
+            var ruleMaps = mapsKey is null ? null : rule[mapsKey] as JsonObject;
+            var hasBoolMaps = ruleMaps?.Any(kv => kv.Value?.GetValueKind() is JsonValueKind.True or JsonValueKind.False) == true;
 
             if (modeKey is null && !hasBoolMaps) continue;
 
@@ -138,14 +141,14 @@ public sealed class SoftcoreConfigService
 
             var converted = new JsonObject();
 
-            if (maps is null || maps.Count == 0)
+            if (ruleMaps is null || ruleMaps.Count == 0)
             {
-                foreach (var map in KnownMaps)
+                foreach (var map in maps)
                     converted[map] = ruleMode;
             }
             else
             {
-                foreach (var (map, value) in maps)
+                foreach (var (map, value) in ruleMaps)
                 {
                     converted[map] = value?.GetValueKind() switch
                     {
@@ -163,6 +166,20 @@ public sealed class SoftcoreConfigService
         }
 
         return migrated;
+    }
+
+    private static void CollectMapNames(JsonObject root, HashSet<string> into)
+    {
+        if (FindValue(root, "ProfileOverrides") is not JsonObject overrides) return;
+
+        foreach (var (_, ruleNode) in overrides)
+        {
+            if (ruleNode is JsonObject rule && FindValue(rule, "Maps") is JsonObject maps)
+            {
+                foreach (var (map, _) in maps)
+                    into.Add(map);
+            }
+        }
     }
 
     private static string? FindDuplicateKey(JsonElement element)
@@ -205,27 +222,44 @@ public sealed class SoftcoreConfigService
             rule.Maps = new Dictionary<string, RestoreMode>(rule.Maps ?? [], StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>Adds a rule with every known map set to Vanilla for each profile id not already
-    /// in ProfileOverrides. Returns the ids added.</summary>
-    public List<string> AddMissingProfiles(IEnumerable<string> profileIds)
+    /// <summary>
+    /// Adds a rule with every map set to Vanilla for each profile id not already in
+    /// ProfileOverrides, and adds any map no rule lists yet (a map from a newly installed mod)
+    /// to the existing rules with DefaultMode, the mode those profiles were already getting there.
+    /// </summary>
+    public ProfileSyncResult SyncProfiles(IEnumerable<string> profileIds, IReadOnlyList<string> maps)
     {
-        var added = new List<string>();
-        if (LoadError is not null) return added;
+        var result = new ProfileSyncResult([], []);
+        if (LoadError is not null) return result;
+
+        if (Current.ProfileOverrides.Count > 0)
+        {
+            foreach (var map in maps)
+            {
+                if (_mapsInFile.Contains(map)) continue;
+
+                foreach (var rule in Current.ProfileOverrides.Values)
+                    rule.Maps.TryAdd(map, Current.DefaultMode);
+
+                _mapsInFile.Add(map);
+                result.AddedMaps.Add(map);
+            }
+        }
 
         foreach (var id in profileIds)
         {
             if (string.IsNullOrEmpty(id) || Current.ProfileOverrides.ContainsKey(id)) continue;
 
             var rule = new ProfileRule();
-            foreach (var map in KnownMaps)
+            foreach (var map in maps)
                 rule.Maps[map] = RestoreMode.Vanilla;
 
             Current.ProfileOverrides[id] = rule;
-            added.Add(id);
+            result.AddedProfiles.Add(id);
         }
 
-        if (added.Count > 0) NeedsSave = true;
-        return added;
+        if (result.AddedMaps.Count > 0 || result.AddedProfiles.Count > 0) NeedsSave = true;
+        return result;
     }
 
     /// <summary>
@@ -350,3 +384,5 @@ public sealed class SoftcoreConfigService
 
     """;
 }
+
+public sealed record ProfileSyncResult(List<string> AddedProfiles, List<string> AddedMaps);
